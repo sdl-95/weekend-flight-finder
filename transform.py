@@ -28,3 +28,14 @@ def transform(data):
         records.append(record)
 
     return records
+
+if __name__ == "__main__":
+    import json
+
+    with open("response.json", "r") as file:
+        data = json.load(file)
+
+    records = transform(data)
+
+    print(records[0])
+    print("Total records:", len(records))
