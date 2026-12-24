@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: flight-postgres
+
+    # PostgreSQL credentials loaded from .env
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+
+    # Port mapping: HOST_IP:HOST_PORT:CONTAINER_PORT
+    # Only accessible through the host's loopback interface
+    ports:
+      - "127.0.0.1:5432:5432"
+
+    # Persistent database storage
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+# Declare the named Docker volume
+volumes:
+  postgres_data:
