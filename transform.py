@@ -1,9 +1,20 @@
 import json
 
-with open("response.json", "r") as file:
-    data = json.load(file)
 
 def transform(data):
+
+    params = data["search_parameters"]
+    metadata = data["search_metadata"]
+
+    search = {
+        "search_id": metadata["id"],
+        "origin": params["departure_id"],
+        "departure_date": params["outbound_date"],
+        "return_date": params["return_date"],
+        "currency": params["currency"],
+        "collected_at": metadata["created_at"]
+    }
+
     records = []
 
     for destination in data.get("destinations", []):
@@ -12,30 +23,30 @@ def transform(data):
             continue
 
         record = {
-            "origin": "CPH",
-            "destination": destination.get("name"),
-            "airport": destination.get("destination_airport", {}).get("code"),
+            "search_id": search["search_id"],
+            "destination_id": destination["destination_id"],
+            "destination": destination["name"],
+            "airport": (destination.get("destination_airport") or {}).get("code"),
             "country": destination.get("country"),
-            "departure_date": destination.get("start_date"),
-            "return_date": destination.get("end_date"),
-            "price": destination.get("flight_price"),
-            "currency": data["search_parameters"]["currency"],
+            "price": destination["flight_price"],
             "airline": destination.get("airline"),
-            "stops": destination.get("number_of_stops"),
-            "collected_at": data["search_metadata"]["created_at"]
+            "stops": destination.get("number_of_stops")
         }
 
         records.append(record)
 
-    return records
+    return search, records
 
 if __name__ == "__main__":
     import json
+    from pprint import pprint
 
     with open("response.json", "r") as file:
         data = json.load(file)
 
-    records = transform(data)
+    search, records = transform(data)
 
-    print(records[0])
+    pprint(search)
+    pprint(records[:3])
+
     print("Total records:", len(records))
