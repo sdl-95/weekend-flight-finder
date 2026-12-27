@@ -1,8 +1,11 @@
+import os
+import json
 from extract import extract
 from transform import transform
 from load import load
 from dates import get_weekends
 from quota import get_remaining_credits
+from storage import save_raw
 
 
 def main():
@@ -20,11 +23,18 @@ def main():
 
         raw_data = extract(departure, returning)
 
+        api_key = os.environ["SERPAPI_KEY"]
+        if api_key in json.dumps(raw_data): #I make sure I am not storing my API key in Azure
+            raise ValueError("API key found in response")
+
+        blob_name = save_raw(raw_data)
+
+        print(f"Raw data saved: {blob_name}")
+
         search, records = transform(raw_data)
 
         load(search, records)
 
-        print(departure, returning, len(records))
 
 
 
