@@ -16,4 +16,4 @@ services:
 volumes:
   postgres_data:
 
-  #this is for my local container postgres
+  #this is for my local container postgreSQL
