@@ -22,6 +22,7 @@ function FlightCard(props: FlightDeal) {
 function App() {
     const [deals, setDeals] = useState<FlightDeal[]>([]);
     const [error, setError] = useState("");
+    const [maxPrice, setMaxPrice] = useState<number>(100);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -29,7 +30,7 @@ function App() {
         async function loadDeals() {
             try {
                 const response = await fetch(
-                    "/api/deals?limit=20",
+                    `/api/deals?limit=20&max_price=${maxPrice}`,
                     { signal: controller.signal }
                 );
 
@@ -52,13 +53,23 @@ function App() {
         loadDeals();
 
         return () => controller.abort();
-    }, []);
+    }, [maxPrice]);
 
     return (
         <main>
             <h1>Weekend Flight Finder</h1>
 
             {error && <p>{error}</p>}
+
+            <label>
+                Maximum price (€):
+                <input
+                    type="number"
+                    value={maxPrice}
+                    min={0}
+                    onChange={(event) => setMaxPrice(Number(event.target.value))}
+                />
+            </label>
 
             {deals.map(deal => (
                 <FlightCard
