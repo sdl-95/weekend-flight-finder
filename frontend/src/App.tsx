@@ -1,7 +1,5 @@
-import { useState, useEffect } from "react";
-import type { FlightDeal} from "./types";
+import { useState} from "react";
 import FlightCard from "./components/FlightCard";
-import { fetchDeals} from "./api/flights";
 import { useWeekends } from "./hooks/useWeekends";
 import { useDeals } from "./hooks/useDeals";
 
@@ -9,8 +7,21 @@ import { useDeals } from "./hooks/useDeals";
 function App() {
 
     const [maxPrice, setMaxPrice] = useState<number>(100);
+    const [selectedWeekend, setSelectedWeekend] = useState("");
+
     const weekends = useWeekends();
-    const { deals, error } = useDeals(maxPrice);
+
+    const weekend = weekends.find(
+        (w) => w.departure_date === selectedWeekend
+    );
+
+    const { deals, error } = useDeals(
+        maxPrice,
+        weekend?.departure_date,
+        weekend?.return_date
+    );
+
+
 
     return (
         <main>
@@ -29,6 +40,26 @@ function App() {
             </label>
 
             <p>Available weekends: {weekends.length}</p>
+
+            <label>
+                Weekend:
+
+                <select
+                    value={selectedWeekend}
+                    onChange={(event) => setSelectedWeekend(event.target.value)}
+                >
+                    <option value="">All weekends</option>
+
+                    {weekends.map((weekend) => (
+                        <option
+                            key={weekend.departure_date}
+                            value={weekend.departure_date}
+                        >
+                            {weekend.departure_date} — {weekend.return_date}
+                        </option>
+                    ))}
+                </select>
+            </label>
 
             {deals.map(deal => (
                 <FlightCard

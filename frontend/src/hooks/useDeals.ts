@@ -2,7 +2,10 @@ import { useState, useEffect } from "react";
 import type { FlightDeal } from "../types";
 import { fetchDeals } from "../api/flights";
 
-export function useDeals(maxPrice: number) {
+export function useDeals(maxPrice: number,
+    departureDate?: string,
+    returnDate?: string
+) {
     const [deals, setDeals] = useState<FlightDeal[]>([]);
     const [error, setError] = useState("");
 
@@ -15,7 +18,9 @@ export function useDeals(maxPrice: number) {
 
                 const data = await fetchDeals(
                     maxPrice,
-                    controller.signal
+                    controller.signal,
+                    departureDate,
+                    returnDate
                 );
 
                 setDeals(data);
@@ -29,7 +34,7 @@ export function useDeals(maxPrice: number) {
         loadDeals();
 
         return () => controller.abort();
-    }, [maxPrice]);
+    }, [maxPrice, departureDate, returnDate]);
 
     return { deals, error };
 }
